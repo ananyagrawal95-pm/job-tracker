@@ -1,0 +1,12 @@
+/* Tailwind gives us utility classes like "rounded-xl" and "text-slate-500" used across the app. */
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: #f8fafc; /* slate-50 */
+  color: #0f172a; /* slate-900 */
+}

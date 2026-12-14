@@ -1,0 +1,35 @@
+// The shapes of the rows we read from the database (matches 001_init.sql).
+import type { Status } from "./statuses";
+
+export type Job = {
+  id: string;
+  company: string;
+  role: string;
+  status: Status;
+  position: number;
+  jd_text: string | null;
+  url: string | null;
+  salary: string | null;
+  location: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Contact = {
+  id: string;
+  job_id: string;
+  name: string;
+  title: string | null;
+  email: string | null;
+  linkedin_url: string | null;
+  notes: string | null;
+};
+
+export type StatusEvent = {
+  id: string;
+  from_status: Status | null;
+  to_status: Status;
+  source: "manual" | "drag" | "gmail";
+  changed_at: string;
+};

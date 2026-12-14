@@ -1,0 +1,125 @@
+"use server";
+// =============================================================================
+// Every change to your data goes through this file.
+// "use server" means these functions run on the server, even when a button in
+// the browser calls them. Each one: talk to the database → refresh the pages
+// that show that data → (sometimes) send you to another page.
+// =============================================================================
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { isStatus, type Status } from "@/lib/statuses";
+
+// Read the job form's fields into an object the database understands.
+// Empty boxes become null (nothing) rather than "".
+function jobFromForm(form: FormData) {
+  const text = (name: string) => {
+    const value = String(form.get(name) ?? "").trim();
+    return value === "" ? null : value;
+  };
+  const status = form.get("status");
+  return {
+    company: text("company") ?? "",
+    role: text("role") ?? "",
+    status: isStatus(status) ? status : "wishlist",
+    url: text("url"),
+    salary: text("salary"),
+    location: text("location"),
+    jd_text: text("jd_text"),
+    notes: text("notes"),
+  };
+}
+
+// Throw a readable error if the database said no.
+function check(error: { message: string } | null) {
+  if (error) throw new Error(error.message);
+}
+
+// After any change, tell Next.js these pages have new data to show.
+function refreshPages(jobId?: string) {
+  revalidatePath("/dashboard");
+  revalidatePath("/pipeline");
+  if (jobId) revalidatePath(`/jobs/${jobId}`);
+}
+
+// ---- Jobs -------------------------------------------------------------------
+
+export async function createJob(form: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("jobs")
+    // position = current time, so a new card lands at the bottom of its column
+    .insert({ ...jobFromForm(form), position: Date.now() })
+    .select("id")
+    .single();
+  check(error);
+  refreshPages();
+  redirect(`/jobs/${data!.id}`);
+}
+
+export async function updateJob(jobId: string, form: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("jobs")
+    // last_change_source tells the timeline trigger this came from the edit form
+    .update({ ...jobFromForm(form), last_change_source: "manual" })
+    .eq("id", jobId);
+  check(error);
+  refreshPages(jobId);
+  redirect(`/jobs/${jobId}`);
+}
+
+export async function deleteJob(jobId: string) {
+  const supabase = await createClient();
+  // Contacts and timeline rows are deleted automatically ("on delete cascade").
+  const { error } = await supabase.from("jobs").delete().eq("id", jobId);
+  check(error);
+  refreshPages();
+  redirect("/pipeline");
+}
+
+// Called when you drop a card on the board: new column + new place in that column.
+export async function moveJob(jobId: string, status: Status, position: number) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("jobs")
+    .update({ status, position, last_change_source: "drag" })
+    .eq("id", jobId);
+  check(error);
+  refreshPages(jobId);
+}
+
+// ---- Contacts ---------------------------------------------------------------
+
+export async function addContact(jobId: string, form: FormData) {
+  const text = (name: string) => String(form.get(name) ?? "").trim() || null;
+  const name = text("name");
+  if (!name) return; // a contact needs at least a name
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("contacts").insert({
+    job_id: jobId,
+    name,
+    title: text("title"),
+    email: text("email"),
+    linkedin_url: text("linkedin_url"),
+  });
+  check(error);
+  refreshPages(jobId);
+}
+
+export async function deleteContact(contactId: string, jobId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("contacts").delete().eq("id", contactId);
+  check(error);
+  refreshPages(jobId);
+}
+
+// ---- Sign out ---------------------------------------------------------------
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
