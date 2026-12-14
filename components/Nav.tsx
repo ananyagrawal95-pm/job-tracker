@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/lib/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -49,7 +50,9 @@ export default function Nav({ email }: { email: string }) {
           </Link>
           <span className="hidden text-xs text-slate-400 md:inline">{email}</span>
           <form action={signOut}>
-            <button className="text-sm text-slate-500 hover:text-slate-900">Sign out</button>
+            <SubmitButton busyLabel="Signing out…" className="text-sm text-slate-500 hover:text-slate-900">
+              Sign out
+            </SubmitButton>
           </form>
         </div>
       </div>

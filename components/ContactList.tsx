@@ -1,6 +1,7 @@
 // People linked to a job, plus a small form to add another.
 import { addContact, deleteContact } from "@/lib/actions";
 import type { Contact } from "@/lib/types";
+import SubmitButton from "@/components/SubmitButton";
 
 const input =
   "w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none";
@@ -31,9 +32,9 @@ export default function ContactList({ jobId, contacts }: { jobId: string; contac
             </div>
             {/* .bind() pre-fills which contact to delete when the button is pressed */}
             <form action={deleteContact.bind(null, c.id, jobId)}>
-              <button className="text-xs text-slate-400 hover:text-rose-600" aria-label={`Remove ${c.name}`}>
+              <SubmitButton busyLabel="Removing…" ariaLabel={`Remove ${c.name}`} className="text-xs text-slate-400 hover:text-rose-600">
                 Remove
-              </button>
+              </SubmitButton>
             </form>
           </li>
         ))}
@@ -45,9 +46,9 @@ export default function ContactList({ jobId, contacts }: { jobId: string; contac
         <input name="title" placeholder="Title (e.g. Recruiter)" className={input} />
         <input name="email" type="email" placeholder="Email" className={input} />
         <input name="linkedin_url" type="url" placeholder="LinkedIn URL" className={input} />
-        <button className="w-full rounded-md border border-slate-300 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <SubmitButton busyLabel="Adding…" className="w-full rounded-md border border-slate-300 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
           Add
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );

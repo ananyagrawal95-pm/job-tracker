@@ -10,6 +10,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Spinner } from "./SubmitButton";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB — the bucket's limit too
 const ACCEPT = ".pdf,.doc,.docx";
@@ -100,8 +101,9 @@ export default function CvUploadForm({ userId }: { userId: string }) {
         </label>
         <button
           disabled={busy || !file}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
         >
+          {busy && <Spinner />}
           {busy ? "Uploading…" : "Upload"}
         </button>
       </div>

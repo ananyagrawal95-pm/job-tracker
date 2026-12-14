@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { STATUSES } from "@/lib/statuses";
 import type { Job } from "@/lib/types";
+import SubmitButton from "@/components/SubmitButton";
 
 const input =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
@@ -66,9 +67,9 @@ export default function JobForm({
         <Link href={cancelHref} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
           Cancel
         </Link>
-        <button className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
+        <SubmitButton busyLabel="Saving…" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
           {job ? "Save changes" : "Add job"}
-        </button>
+        </SubmitButton>
       </div>
     </form>
   );

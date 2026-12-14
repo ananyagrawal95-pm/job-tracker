@@ -22,14 +22,17 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getUser();
+  // getClaims checks the sign-in token here on the server (fast) and renews it
+  // if it has expired. It only calls Supabase when a renewal is needed.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
   const isPublic = path.startsWith("/login") || path.startsWith("/auth");
 
-  if (!data.user && !isPublic) {
+  if (!signedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (data.user && path === "/login") {
+  if (signedIn && path === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
   return response;

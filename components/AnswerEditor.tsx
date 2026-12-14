@@ -4,6 +4,7 @@
 // Below the answer box it shows a live count: "412 characters · 71 words".
 
 import { useRef, useState } from "react";
+import { Spinner } from "./SubmitButton";
 
 // Characters include spaces and line breaks — the way application forms count them.
 export function countText(text: string) {
@@ -77,8 +78,9 @@ export default function AnswerEditor({
           )}
           <button
             disabled={saving}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60"
           >
+            {saving && <Spinner />}
             {saving ? "Saving…" : submitLabel}
           </button>
         </div>

@@ -4,6 +4,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -27,9 +28,16 @@ export async function createClient() {
 }
 
 // Use at the top of any signed-in page: returns the user, or sends them to /login.
-export async function requireUser() {
+//
+// Two speed-ups:
+//  • getClaims() checks your sign-in token's signature on the server itself,
+//    instead of asking Supabase over the internet on every page (getUser did that).
+//  • cache() means the layout and the page share ONE check per page load,
+//    instead of each doing their own.
+export const requireUser = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/login");
-  return { supabase, user: data.user };
-}
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims) redirect("/login");
+  return { supabase, user: { id: claims.sub, email: claims.email } };
+});

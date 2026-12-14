@@ -7,6 +7,7 @@ import { useState } from "react";
 import AnswerEditor, { countText } from "./AnswerEditor";
 import { deleteAnswer, updateAnswer } from "@/lib/actions";
 import type { Answer } from "@/lib/types";
+import SubmitButton from "@/components/SubmitButton";
 
 const PER_PAGE = 10;
 
@@ -157,7 +158,9 @@ function AnswerCard({ answer }: { answer: Answer }) {
               if (!confirm("Delete this saved answer?")) e.preventDefault();
             }}
           >
-            <button className="rounded-md px-3 py-1 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-600">Delete</button>
+            <SubmitButton busyLabel="Deleting…" className="rounded-md px-3 py-1 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+              Delete
+            </SubmitButton>
           </form>
         </div>
       </div>
