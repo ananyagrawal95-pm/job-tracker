@@ -116,6 +116,29 @@ export async function deleteContact(contactId: string, jobId: string) {
   refreshPages(jobId);
 }
 
+// ---- CVs --------------------------------------------------------------------
+// (Uploading happens straight from the browser to Supabase Storage — see
+// components/CvUploadForm.tsx — because CV files are too big to pass through here.)
+
+export async function renameCv(cvId: string, form: FormData) {
+  const name = String(form.get("name") ?? "").trim();
+  if (!name) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("cvs").update({ name }).eq("id", cvId);
+  check(error);
+  revalidatePath("/cvs");
+}
+
+export async function deleteCv(cvId: string) {
+  const supabase = await createClient();
+  // Find where the file is stored, delete the file, then delete the row.
+  const { data: cv } = await supabase.from("cvs").select("file_path").eq("id", cvId).single();
+  if (cv) await supabase.storage.from("cvs").remove([cv.file_path]);
+  const { error } = await supabase.from("cvs").delete().eq("id", cvId);
+  check(error);
+  revalidatePath("/cvs");
+}
+
 // ---- Sign out ---------------------------------------------------------------
 
 export async function signOut() {

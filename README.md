@@ -1,5 +1,7 @@
 # Job Tracker
 
+**Live app:** https://job-tracker-one-blush-44.vercel.app
+
 A lightweight job-application tracker: one board for every role you're chasing, from "maybe" to "offer".
 Think a lighter Huntr or Teal, built as a product-management portfolio project in phases.
 
@@ -41,6 +43,7 @@ Out of scope for now: recruiters, teams, or anyone tracking other people's appli
 | **Job detail** | Company, role, link, salary, location, the full pasted JD, notes, contacts, and a status timeline. |
 | **Auto timeline** | Every stage change is recorded automatically, with when and how (dragged vs. edited). |
 | **Add / edit / delete** | One shared form for adding and editing; delete asks for confirmation. |
+| **CV library** | Upload PDF/Word CVs with a name for each version ("PM – fintech v3"); rename, download, delete. Files are private to you. |
 | **Contacts** | Add recruiters, hiring managers or referrers to a job (name, title, email, LinkedIn). |
 | **One consistent UI** | Shared top navigation, one colour per stage used everywhere, works on phones. |
 
@@ -124,7 +127,7 @@ lib/statuses.ts                    the five stages, labels and colours
 ### 1. Create the Supabase project
 1. At [supabase.com](https://supabase.com), create a new project.
 2. Go to **SQL Editor → New query**, paste all of `supabase/migrations/001_init.sql`, and click **Run**.
-3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables).
+3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage).
 
 ### 2. Turn on Google sign-in
 1. In [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services → Credentials**, create an

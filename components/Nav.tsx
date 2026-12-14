@@ -7,6 +7,7 @@ import { signOut } from "@/lib/actions";
 const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pipeline", label: "Pipeline" },
+  { href: "/cvs", label: "CVs" },
 ];
 
 // The bar across the top of every signed-in page.

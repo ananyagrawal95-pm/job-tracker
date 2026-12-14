@@ -26,6 +26,15 @@ export type Contact = {
   notes: string | null;
 };
 
+export type Cv = {
+  id: string;
+  name: string;
+  file_path: string;
+  file_name: string;
+  file_size: number | null;
+  created_at: string;
+};
+
 export type StatusEvent = {
   id: string;
   from_status: Status | null;
