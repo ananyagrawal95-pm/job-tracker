@@ -139,6 +139,43 @@ export async function deleteCv(cvId: string) {
   revalidatePath("/cvs");
 }
 
+// ---- Saved answers ----------------------------------------------------------
+
+function answerFromForm(form: FormData) {
+  return {
+    question: String(form.get("question") ?? "").trim(),
+    answer: String(form.get("answer") ?? "").trim(),
+  };
+}
+
+export async function createAnswer(form: FormData) {
+  const fields = answerFromForm(form);
+  if (!fields.question || !fields.answer) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("answers").insert(fields);
+  check(error);
+  revalidatePath("/answers");
+}
+
+export async function updateAnswer(answerId: string, form: FormData) {
+  const fields = answerFromForm(form);
+  if (!fields.question || !fields.answer) return;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("answers")
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq("id", answerId);
+  check(error);
+  revalidatePath("/answers");
+}
+
+export async function deleteAnswer(answerId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("answers").delete().eq("id", answerId);
+  check(error);
+  revalidatePath("/answers");
+}
+
 // ---- Sign out ---------------------------------------------------------------
 
 export async function signOut() {

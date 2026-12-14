@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pipeline", label: "Pipeline" },
   { href: "/cvs", label: "CVs" },
+  { href: "/answers", label: "Answers" },
 ];
 
 // The bar across the top of every signed-in page.
@@ -22,7 +23,7 @@ export default function Nav({ email }: { email: string }) {
           <span className="hidden sm:inline">Job Tracker</span>
         </Link>
 
-        <nav className="flex gap-1">
+        <nav className="flex min-w-0 gap-1 overflow-x-auto">
           {LINKS.map((link) => {
             const active = path.startsWith(link.href);
             return (

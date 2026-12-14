@@ -35,6 +35,13 @@ export type Cv = {
   created_at: string;
 };
 
+export type Answer = {
+  id: string;
+  question: string;
+  answer: string;
+  updated_at: string;
+};
+
 export type StatusEvent = {
   id: string;
   from_status: Status | null;
