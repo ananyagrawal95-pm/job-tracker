@@ -63,11 +63,20 @@ export async function updateJob(jobId: string, form: FormData) {
   const { error } = await supabase
     .from("jobs")
     // last_change_source tells the timeline trigger this came from the edit form
-    .update({ ...jobFromForm(form), last_change_source: "manual" })
+    // Saving the form also clears the "Check" flag — you've looked at it.
+    .update({ ...jobFromForm(form), last_change_source: "manual", needs_review: false, review_note: null })
     .eq("id", jobId);
   check(error);
   refreshPages(jobId);
   redirect(`/jobs/${jobId}`);
+}
+
+// "Looks right" on a flagged job: clear the Check flag.
+export async function markJobReviewed(jobId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("jobs").update({ needs_review: false, review_note: null }).eq("id", jobId);
+  check(error);
+  refreshPages(jobId);
 }
 
 export async function deleteJob(jobId: string) {

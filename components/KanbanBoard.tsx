@@ -168,6 +168,14 @@ function CardBody({ job, lifted }: { job: Job; lifted?: boolean }) {
         lifted ? "rotate-2 shadow-lg" : "shadow-sm"
       }`}
     >
+      {job.needs_review && (
+        <p
+          title={job.review_note ?? "Added from email — please check"}
+          className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800"
+        >
+          ⚠ Check
+        </p>
+      )}
       <p className="text-sm font-medium text-slate-900">{job.role}</p>
       <p className="text-sm text-slate-500">{job.company}</p>
       {(job.location || job.salary) && (

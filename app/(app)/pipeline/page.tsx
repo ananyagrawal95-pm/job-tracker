@@ -9,10 +9,23 @@ export default async function PipelinePage() {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("jobs").select("*").order("position");
   const jobs = (data ?? []) as Job[];
+  const toCheck = jobs.filter((j) => j.needs_review).length;
 
   return (
     <>
-      <PageHeader title="Pipeline" subtitle="Drag cards between columns as things move. Click a card to open it." />
+      <PageHeader
+        title="Pipeline"
+        subtitle={
+          <>
+            Drag cards between columns as things move. Click a card to open it.
+            {toCheck > 0 && (
+              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                ⚠ {toCheck} to check
+              </span>
+            )}
+          </>
+        }
+      />
       {jobs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-slate-600">No jobs yet.</p>

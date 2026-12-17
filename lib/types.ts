@@ -12,6 +12,9 @@ export type Job = {
   salary: string | null;
   location: string | null;
   notes: string | null;
+  // Set by the Gmail import when an email was unclear — shows a "Check" flag.
+  needs_review: boolean;
+  review_note: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import ContactList from "@/components/ContactList";
 import StatusBadge from "@/components/StatusBadge";
 import StatusTimeline from "@/components/StatusTimeline";
+import SubmitButton from "@/components/SubmitButton";
+import { markJobReviewed } from "@/lib/actions";
 import { requireUser } from "@/lib/supabase/server";
 import type { Contact, Job, StatusEvent } from "@/lib/types";
 
@@ -65,6 +67,24 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           Edit
         </Link>
       </div>
+
+      {/* Added from email but something was unclear — ask you to check it */}
+      {job.needs_review && (
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="flex-1 text-sm text-amber-900">
+            <strong>⚠ Please check this job.</strong> {job.review_note ?? "It was added from an email that wasn't fully clear."}{" "}
+            Fix anything wrong with <em>Edit</em>, or confirm it.
+          </p>
+          <form action={markJobReviewed.bind(null, job.id)}>
+            <SubmitButton
+              busyLabel="Saving…"
+              className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-500"
+            >
+              Looks right
+            </SubmitButton>
+          </form>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: the main content */}

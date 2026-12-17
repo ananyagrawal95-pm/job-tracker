@@ -39,7 +39,7 @@ Out of scope for now: recruiters, teams, or anyone tracking other people's appli
 |---|---|
 | **Google sign-in** | One click; no passwords. Each user only ever sees their own data. |
 | **Dashboard** | Total applications, applied this week, in progress, a by-status breakdown, and recently updated jobs. |
-| **Pipeline board** | Kanban with columns Wishlist → Applied → Interview → Offer → Rejected. Drag cards between and within columns. |
+| **Pipeline board** | Kanban with columns Wishlist → Applied → Interview → Rejected. Drag cards between and within columns. |
 | **Job detail** | Company, role, link, salary, location, the full pasted JD, notes, contacts, and a status timeline. |
 | **Auto timeline** | Every stage change is recorded automatically, with when and how (dragged vs. edited). |
 | **Add / edit / delete** | One shared form for adding and editing; delete asks for confirmation. |
@@ -78,7 +78,10 @@ Out of scope for now: recruiters, teams, or anyone tracking other people's appli
 
 ### Gmail import (built)
 Claude reads application emails through its Gmail connector and fills the board: confirmation → Applied,
-interview invite → Interview, offer → Offer, rejection → Rejected. It runs every morning as a Claude skill.
+interview invite → Interview, rejection → Rejected. I run it with one click ("Check Gmail for jobs" in the Claude app),
+and it only reads emails since the last check.
+- *Emails are messy, so nothing unclear is trusted blindly:* when the importer has to guess (role not named,
+  an offer email), the card gets an amber **⚠ Check** flag with a note. "Looks right" or saving Edit clears it.
 - *Why not inside the app?* Gmail read access is a Google "restricted" scope: fine for 100 test users, but a
   public launch needs Google's verification and a paid security assessment. Using Claude's connector skips that
   for my own use, and the app stays simple.
@@ -134,7 +137,7 @@ lib/statuses.ts                    the five stages, labels and colours
 ### 1. Create the Supabase project
 1. At [supabase.com](https://supabase.com), create a new project.
 2. Go to **SQL Editor → New query**, paste all of `supabase/migrations/001_init.sql`, and click **Run**.
-3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage), `004_answers.sql` (saved answers) and `005_gmail_import.sql` (Gmail import).
+3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage), `004_answers.sql` (saved answers) `005_gmail_import.sql` (Gmail import) and `006_review_flag.sql` (Check flag).
 
 ### 2. Turn on Google sign-in
 1. In [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services → Credentials**, create an

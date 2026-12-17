@@ -1,12 +1,12 @@
-// The five pipeline stages, in board order — the ONE place they're defined in the app.
+// The pipeline stages, in board order — the ONE place they're defined in the app.
 // Change a label or colour here and it updates on the board, badges and dashboard.
-// (The database has the same five values in 001_init.sql.)
+// (The database also knows "offer" from 001_init.sql, but the board no longer
+// uses it — offers found in email are filed under Interview with a Check flag.)
 
 export const STATUSES = [
   { id: "wishlist", label: "Wishlist", dot: "bg-slate-400", badge: "bg-slate-100 text-slate-700" },
   { id: "applied", label: "Applied", dot: "bg-blue-500", badge: "bg-blue-50 text-blue-700" },
   { id: "interview", label: "Interview", dot: "bg-amber-500", badge: "bg-amber-50 text-amber-800" },
-  { id: "offer", label: "Offer", dot: "bg-emerald-500", badge: "bg-emerald-50 text-emerald-700" },
   { id: "rejected", label: "Rejected", dot: "bg-rose-500", badge: "bg-rose-50 text-rose-700" },
 ] as const;
 
@@ -14,8 +14,16 @@ export const STATUSES = [
 export type Status = (typeof STATUSES)[number]["id"];
 
 // Look up a stage's label/colours by its id.
-export function statusInfo(id: Status) {
-  return STATUSES.find((s) => s.id === id)!;
+// (Old timeline entries may still say "offer", so fall back to a plain grey pill.)
+export function statusInfo(id: Status | string) {
+  return (
+    STATUSES.find((s) => s.id === id) ?? {
+      id,
+      label: id.charAt(0).toUpperCase() + id.slice(1),
+      dot: "bg-slate-400",
+      badge: "bg-slate-100 text-slate-700",
+    }
+  );
 }
 
 export function isStatus(value: unknown): value is Status {
