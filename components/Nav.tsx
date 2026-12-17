@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/pipeline", label: "Pipeline" },
   { href: "/cvs", label: "CVs" },
   { href: "/answers", label: "Answers" },
+  { href: "/settings", label: "Settings" },
 ];
 
 // The bar across the top of every signed-in page.

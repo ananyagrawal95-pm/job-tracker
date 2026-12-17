@@ -183,3 +183,25 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+// ---- Gmail import key -------------------------------------------------------
+
+// Make a new secret import key for Claude's Gmail import, and return it ONCE.
+// The database keeps only a scrambled copy (hash), so the key can't be read
+// back later — make a new one if you lose it (the old one stops working).
+export async function createImportKey(): Promise<string> {
+  const { randomBytes, createHash } = await import("node:crypto");
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) throw new Error("Not signed in");
+
+  const key = "jt_" + randomBytes(24).toString("hex");
+  const hash = createHash("sha256").update(key).digest("hex");
+  const { error } = await supabase
+    .from("import_keys")
+    .upsert({ user_id: userId, key_hash: hash, created_at: new Date().toISOString() });
+  check(error);
+  revalidatePath("/settings");
+  return key;
+}

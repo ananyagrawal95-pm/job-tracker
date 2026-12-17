@@ -76,11 +76,17 @@ Out of scope for now: recruiters, teams, or anyone tracking other people's appli
 - **Voice notes** after a call, transcribed and attached to the job ("Recruiter said the team is 8 people, next round is a case study").
 - **Voice commands**: "Move Stripe to Interview", "Add a note to Notion: follow up Friday".
 
+### Gmail import (built)
+Claude reads application emails through its Gmail connector and fills the board: confirmation → Applied,
+interview invite → Interview, offer → Offer, rejection → Rejected. It runs every morning as a Claude skill.
+- *Why not inside the app?* Gmail read access is a Google "restricted" scope: fine for 100 test users, but a
+  public launch needs Google's verification and a paid security assessment. Using Claude's connector skips that
+  for my own use, and the app stays simple.
+- *How it writes safely:* Settings → create an **import key**. Claude calls two database functions with it
+  (`list_applications`, `import_application`); the database finds my account from the key's hash. The key can
+  list/add/move jobs only, never delete. Jobs only move **forward** from email, dated to when the email arrived.
+
 ### Also planned
-- **Gmail sync:** read application emails and update the board automatically (confirmation → Applied,
-  interview invite → Interview, rejection → Rejected), so status never needs updating by hand.
-  *Constraint:* Gmail read access is a Google "restricted" scope. It works for me and up to 100 named test
-  users without review; a public launch would need Google's verification and a security assessment.
 - **Suggestions:** nudges like "No reply from Notion in 10 days, follow up?", or "You're strongest on
   B2B platform roles; here are 3 like them."
 
@@ -128,7 +134,7 @@ lib/statuses.ts                    the five stages, labels and colours
 ### 1. Create the Supabase project
 1. At [supabase.com](https://supabase.com), create a new project.
 2. Go to **SQL Editor → New query**, paste all of `supabase/migrations/001_init.sql`, and click **Run**.
-3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage) and `004_answers.sql` (saved answers).
+3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage), `004_answers.sql` (saved answers) and `005_gmail_import.sql` (Gmail import).
 
 ### 2. Turn on Google sign-in
 1. In [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services → Credentials**, create an

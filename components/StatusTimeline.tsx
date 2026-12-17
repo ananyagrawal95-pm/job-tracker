@@ -27,7 +27,7 @@ export default function StatusTimeline({ events }: { events: StatusEvent[] }) {
               </p>
               <p className="text-xs text-slate-400">
                 {new Date(e.changed_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
-                {e.from_status && ` · ${HOW[e.source]}`}
+                {(e.from_status || e.source === "gmail") && ` · ${HOW[e.source]}`}
               </p>
             </div>
           </li>
