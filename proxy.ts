@@ -1,6 +1,7 @@
 // Runs before every page loads (Next.js calls this file the "proxy").
 // Job 1: keep the user's sign-in fresh (Supabase sessions expire and get renewed here).
-// Job 2: if you're not signed in, send you to /login instead of the page.
+// Job 2: if you're not signed in, send you to /login instead of the page
+// (except the public pages: login and case studies).
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -27,7 +28,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
-  const isPublic = path.startsWith("/login") || path.startsWith("/auth");
+  const isPublic = path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/case-studies");
 
   if (!signedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));

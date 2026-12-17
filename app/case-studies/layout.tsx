@@ -1,0 +1,32 @@
+// Case studies are public (anyone with the link can read them, no sign-in).
+// Signed-in visitors get the normal top nav; everyone else gets a simple header.
+import Link from "next/link";
+import Nav from "@/components/Nav";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function CaseStudiesLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const email = data?.claims?.email as string | undefined;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {data?.claims ? (
+        <Nav email={email ?? ""} />
+      ) : (
+        <header className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
+            <Link href="/case-studies" className="flex items-center gap-2 font-semibold text-slate-900">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">J</span>
+              Case studies
+            </Link>
+            <Link href="/login" className="ml-auto text-sm font-medium text-indigo-600 hover:text-indigo-500">
+              Try the Job Tracker →
+            </Link>
+          </div>
+        </header>
+      )}
+      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+    </div>
+  );
+}

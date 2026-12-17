@@ -6,6 +6,7 @@ import { signOut } from "@/lib/actions";
 import SubmitButton from "@/components/SubmitButton";
 
 const LINKS = [
+  { href: "/case-studies", label: "Case studies" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pipeline", label: "Pipeline" },
   { href: "/cvs", label: "CVs" },
