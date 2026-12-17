@@ -9,7 +9,9 @@
 --   2. Claude reads your job emails and calls import_application(key, …) once
 --      per email. The database checks the key, finds YOUR account from it, and
 --      adds or moves the job. Nobody without the key can do anything.
---   3. list_applications(key) lets Claude see what's already tracked, so it
+--   3. gmail_last_checked / mark_gmail_checked remember when Gmail was last
+--      read, so each run only looks at newer emails.
+--   4. list_applications(key) lets Claude see what's already tracked, so it
 --      doesn't add the same job twice.
 -- =============================================================================
 
@@ -17,7 +19,10 @@
 create table import_keys (
   user_id    uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   key_hash   text not null unique,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- When Gmail was last checked. The next check only reads emails after this,
+  -- so each morning run is small and quick instead of re-reading everything.
+  last_checked_at timestamptz
 );
 
 alter table import_keys enable row level security;
@@ -147,8 +152,30 @@ begin
 end;
 $$;
 
--- Only these two functions are callable from outside, and only with a valid key.
+-- When did we last check Gmail? (empty the very first time)
+create function gmail_last_checked(p_key text) returns timestamptz
+language sql
+security definer
+set search_path = public
+as $$
+  select last_checked_at from import_keys where user_id = user_for_import_key(p_key);
+$$;
+
+-- Remember that Gmail has been checked up to this moment.
+create function mark_gmail_checked(p_key text, p_at timestamptz default now()) returns timestamptz
+language sql
+security definer
+set search_path = public
+as $$
+  update import_keys set last_checked_at = p_at
+  where user_id = user_for_import_key(p_key)
+  returning last_checked_at;
+$$;
+
+-- Only these functions are callable from outside, and only with a valid key.
 revoke execute on function user_for_import_key(text) from public, anon, authenticated;
 grant execute on function list_applications(text) to anon, authenticated;
+grant execute on function gmail_last_checked(text) to anon, authenticated;
+grant execute on function mark_gmail_checked(text, timestamptz) to anon, authenticated;
 grant execute on function import_application(text, text, text, job_status, timestamptz, text, text, text)
   to anon, authenticated;
