@@ -14,7 +14,9 @@ Me, running a PM job search with many applications at once. Anyone can sign in a
 
 ## What it does
 
-TODO(Ananya): add a screenshot of the pipeline board. Mine shows the real companies I've applied to, so it needs a demo account or your OK.
+![Pipeline board](docs/images/pipeline.png)
+
+*The pipeline board, shown with sample jobs (the companies are made up).*
 
 - **Pipeline board:** Wishlist → Applied → Interview → Rejected. Drag cards between columns.
 - **Automatic timeline:** every status change is recorded with when and how (dragged, edited, or from email).
