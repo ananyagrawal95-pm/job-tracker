@@ -185,6 +185,58 @@ export async function deleteAnswer(answerId: string) {
   revalidatePath("/answers");
 }
 
+// ---- Remote jobs (company leads) --------------------------------------------
+
+const LEAD_STATUSES = ["to_check", "shortlisted", "not_a_fit"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+function leadFromForm(form: FormData) {
+  const text = (name: string) => {
+    const value = String(form.get(name) ?? "").trim();
+    return value === "" ? null : value;
+  };
+  return {
+    company: text("company") ?? "",
+    website: text("website"),
+    careers_url: text("careers_url"),
+    stage: text("stage"),
+    india_location: text("india_location"),
+    india_signal: text("india_signal"),
+    open_roles: text("open_roles"),
+    salary: text("salary"),
+    notes: text("notes"),
+  };
+}
+
+export async function createLead(form: FormData) {
+  const fields = leadFromForm(form);
+  if (!fields.company) return;
+  const supabase = await createClient();
+  check((await supabase.from("leads").insert(fields)).error);
+  revalidatePath("/remote-jobs");
+}
+
+export async function updateLead(leadId: string, form: FormData) {
+  const fields = leadFromForm(form);
+  if (!fields.company) return;
+  const supabase = await createClient();
+  check((await supabase.from("leads").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", leadId)).error);
+  revalidatePath("/remote-jobs");
+}
+
+export async function setLeadStatus(leadId: string, status: LeadStatus) {
+  if (!LEAD_STATUSES.includes(status)) return;
+  const supabase = await createClient();
+  check((await supabase.from("leads").update({ status, updated_at: new Date().toISOString() }).eq("id", leadId)).error);
+  revalidatePath("/remote-jobs");
+}
+
+export async function deleteLead(leadId: string) {
+  const supabase = await createClient();
+  check((await supabase.from("leads").delete().eq("id", leadId)).error);
+  revalidatePath("/remote-jobs");
+}
+
 // ---- Sign out ---------------------------------------------------------------
 
 export async function signOut() {

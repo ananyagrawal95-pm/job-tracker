@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/pipeline", label: "Pipeline" },
   { href: "/cvs", label: "CVs" },
   { href: "/answers", label: "Answers" },
+  { href: "/remote-jobs", label: "Remote jobs" },
   { href: "/settings", label: "Settings" },
 ];
 

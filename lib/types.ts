@@ -52,3 +52,21 @@ export type StatusEvent = {
   source: "manual" | "drag" | "gmail";
   changed_at: string;
 };
+
+// A company on the Remote jobs list (matches 007_remote_leads.sql).
+export type Lead = {
+  id: string;
+  company: string;
+  website: string | null;
+  careers_url: string | null;
+  hq: string | null;
+  stage: string | null;
+  india_signal: string | null;
+  india_location: string | null;
+  open_roles: string | null; // one per line: "Senior PM | https://…"
+  salary: string | null;
+  notes: string | null;
+  status: "to_check" | "shortlisted" | "not_a_fit";
+  source: string;
+  created_at: string;
+};
