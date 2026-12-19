@@ -15,7 +15,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <p className="mt-1 mb-6 text-sm text-slate-500">Every application, one board.</p>
         <GoogleButton />
         {error && <p className="mt-4 text-sm text-rose-600">Sign-in didn&apos;t complete. Please try again.</p>}
-        <Link href="/case-studies" className="mt-6 block text-sm text-slate-500 hover:text-indigo-600">
+        <Link href="/demo" className="mt-6 block text-sm font-medium text-indigo-600 hover:underline">
+          Try the demo board first (no sign-in) →
+        </Link>
+        <Link href="/case-studies" className="mt-3 block text-sm text-slate-500 hover:text-indigo-600">
           See my case studies →
         </Link>
       </div>

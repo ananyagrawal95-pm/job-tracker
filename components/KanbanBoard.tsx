@@ -9,6 +9,8 @@
 //   • drop on a card    → the card goes just above that card
 // The board updates on screen instantly, then saves to the database in the
 // background (the database trigger then adds the move to the job's timeline).
+// In demo mode (the public /demo page) nothing is saved: moves only happen on
+// screen and reset when the page is reloaded.
 // =============================================================================
 
 import { useState, useTransition } from "react";
@@ -28,7 +30,7 @@ import { STATUSES, isStatus, type Status } from "@/lib/statuses";
 import { moveJob } from "@/lib/actions";
 import type { Job } from "@/lib/types";
 
-export default function KanbanBoard({ initialJobs }: { initialJobs: Job[] }) {
+export default function KanbanBoard({ initialJobs, demo = false }: { initialJobs: Job[]; demo?: boolean }) {
   const [jobs, setJobs] = useState(initialJobs);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +79,8 @@ export default function KanbanBoard({ initialJobs }: { initialJobs: Job[] }) {
     setJobs((all) => all.map((j) => (j.id === dragged.id ? { ...j, status: newStatus, position: newPosition } : j)));
 
     // 2. Save. If saving fails, put the card back and show a message.
+    //    (Demo cards are never saved.)
+    if (demo) return;
     startTransition(async () => {
       try {
         setError(null);
@@ -102,7 +106,7 @@ export default function KanbanBoard({ initialJobs }: { initialJobs: Job[] }) {
         {/* Columns scroll sideways on small screens */}
         <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4">
           {STATUSES.map((s) => (
-            <Column key={s.id} status={s.id} label={s.label} dot={s.dot} jobs={columnJobs(s.id)} />
+            <Column key={s.id} status={s.id} label={s.label} dot={s.dot} jobs={columnJobs(s.id)} demo={demo} />
           ))}
         </div>
 
@@ -113,7 +117,19 @@ export default function KanbanBoard({ initialJobs }: { initialJobs: Job[] }) {
   );
 }
 
-function Column({ status, label, dot, jobs }: { status: Status; label: string; dot: string; jobs: Job[] }) {
+function Column({
+  status,
+  label,
+  dot,
+  jobs,
+  demo,
+}: {
+  status: Status;
+  label: string;
+  dot: string;
+  jobs: Job[];
+  demo: boolean;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
@@ -130,7 +146,7 @@ function Column({ status, label, dot, jobs }: { status: Status; label: string; d
       </h2>
       <div className="flex min-h-24 flex-col gap-2">
         {jobs.map((job) => (
-          <Card key={job.id} job={job} />
+          <Card key={job.id} job={job} demo={demo} />
         ))}
         {jobs.length === 0 && <p className="px-1 py-6 text-center text-xs text-slate-400">Drop cards here</p>}
       </div>
@@ -138,7 +154,7 @@ function Column({ status, label, dot, jobs }: { status: Status; label: string; d
   );
 }
 
-function Card({ job }: { job: Job }) {
+function Card({ job, demo }: { job: Job; demo: boolean }) {
   const drag = useDraggable({ id: job.id });
   const drop = useDroppable({ id: job.id });
 
@@ -154,9 +170,14 @@ function Card({ job }: { job: Job }) {
     >
       {/* A line shows where the card will land when you hover over another card */}
       {drop.isOver && !drag.isDragging && <div className="absolute -top-1.5 left-0 right-0 h-0.5 rounded bg-indigo-500" />}
-      <Link href={`/jobs/${job.id}`} draggable={false}>
+      {/* Demo cards have no detail page, so they aren't links */}
+      {demo ? (
         <CardBody job={job} />
-      </Link>
+      ) : (
+        <Link href={`/jobs/${job.id}`} draggable={false}>
+          <CardBody job={job} />
+        </Link>
+      )}
     </div>
   );
 }

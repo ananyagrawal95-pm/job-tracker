@@ -20,7 +20,7 @@ export default async function CaseStudiesLayout({ children }: { children: React.
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">J</span>
               Case studies
             </Link>
-            <Link href="/login" className="ml-auto text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            <Link href="/demo" className="ml-auto text-sm font-medium text-indigo-600 hover:text-indigo-500">
               Try the Job Tracker →
             </Link>
           </div>
