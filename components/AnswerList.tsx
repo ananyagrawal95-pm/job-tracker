@@ -2,6 +2,8 @@
 
 // Your saved answers: a search box on top, then one card per question with
 // Copy / Edit / Delete buttons and the character count. 10 per page.
+// On the demo page, `demo` passes in functions that change the on-screen list
+// instead of the database.
 
 import { useState } from "react";
 import AnswerEditor, { countText } from "./AnswerEditor";
@@ -11,7 +13,12 @@ import SubmitButton from "@/components/SubmitButton";
 
 const PER_PAGE = 10;
 
-export default function AnswerList({ answers }: { answers: Answer[] }) {
+export type DemoAnswerHandlers = {
+  update: (id: string, form: FormData) => Promise<void>;
+  remove: (id: string) => void;
+};
+
+export default function AnswerList({ answers, demo }: { answers: Answer[]; demo?: DemoAnswerHandlers }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -53,7 +60,7 @@ export default function AnswerList({ answers }: { answers: Answer[] }) {
       {matches.length === 0 && <p className="py-6 text-center text-sm text-slate-400">No questions match “{search}”.</p>}
 
       {shown.map((a) => (
-        <AnswerCard key={a.id} answer={a} />
+        <AnswerCard key={a.id} answer={a} demo={demo} />
       ))}
 
       {pageCount > 1 && <Pagination page={current} pageCount={pageCount} total={matches.length} onChange={setPage} />}
@@ -108,7 +115,7 @@ function Pagination({
   );
 }
 
-function AnswerCard({ answer }: { answer: Answer }) {
+function AnswerCard({ answer, demo }: { answer: Answer; demo?: DemoAnswerHandlers }) {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -122,7 +129,7 @@ function AnswerCard({ answer }: { answer: Answer }) {
     return (
       <div className="rounded-xl border border-indigo-200 bg-white p-5">
         <AnswerEditor
-          action={updateAnswer.bind(null, answer.id)}
+          action={demo ? (form) => demo.update(answer.id, form) : updateAnswer.bind(null, answer.id)}
           initialQuestion={answer.question}
           initialAnswer={answer.answer}
           submitLabel="Save"
@@ -152,16 +159,25 @@ function AnswerCard({ answer }: { answer: Answer }) {
           <button onClick={() => setEditing(true)} className="rounded-md px-3 py-1 text-sm text-slate-500 hover:bg-slate-100">
             Edit
           </button>
-          <form
-            action={deleteAnswer.bind(null, answer.id)}
-            onSubmit={(e) => {
-              if (!confirm("Delete this saved answer?")) e.preventDefault();
-            }}
-          >
-            <SubmitButton busyLabel="Deleting…" className="rounded-md px-3 py-1 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+          {demo ? (
+            <button
+              onClick={() => confirm("Delete this saved answer?") && demo.remove(answer.id)}
+              className="rounded-md px-3 py-1 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+            >
               Delete
-            </SubmitButton>
-          </form>
+            </button>
+          ) : (
+            <form
+              action={deleteAnswer.bind(null, answer.id)}
+              onSubmit={(e) => {
+                if (!confirm("Delete this saved answer?")) e.preventDefault();
+              }}
+            >
+              <SubmitButton busyLabel="Deleting…" className="rounded-md px-3 py-1 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                Delete
+              </SubmitButton>
+            </form>
+          )}
         </div>
       </div>
     </article>
