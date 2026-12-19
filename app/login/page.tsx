@@ -1,6 +1,7 @@
 // The sign-in page: one "Continue with Google" button.
 import Link from "next/link";
 import GoogleButton from "./GoogleButton";
+import { PORTFOLIO_URL } from "@/lib/links";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
@@ -21,6 +22,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Link href="/case-studies" className="mt-3 block text-sm text-slate-500 hover:text-indigo-600">
           See my case studies →
         </Link>
+        <a
+          href={PORTFOLIO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 block text-sm text-slate-500 hover:text-indigo-600"
+        >
+          Visit my portfolio ↗
+        </a>
       </div>
     </main>
   );

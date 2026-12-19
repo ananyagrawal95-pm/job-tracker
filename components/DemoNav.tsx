@@ -3,6 +3,7 @@
 // Top bar for the public demo pages: Pipeline and Answers tabs, plus sign-in.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PORTFOLIO_URL } from "@/lib/links";
 
 const TABS = [
   { href: "/demo", label: "Pipeline" },
@@ -31,6 +32,9 @@ export default function DemoNav() {
               {t.label}
             </Link>
           ))}
+          <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:text-slate-900">
+            Portfolio ↗
+          </a>
         </nav>
         <Link href="/login" className="ml-auto text-sm font-medium text-indigo-600 hover:text-indigo-500">
           Sign in to use your own tracker →

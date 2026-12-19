@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
+import { PORTFOLIO_URL } from "@/lib/links";
 
 export default async function CaseStudiesLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -20,7 +21,15 @@ export default async function CaseStudiesLayout({ children }: { children: React.
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">J</span>
               Case studies
             </Link>
-            <Link href="/demo" className="ml-auto text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            <a
+              href={PORTFOLIO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-auto text-sm text-slate-500 hover:text-slate-900"
+            >
+              Portfolio ↗
+            </a>
+            <Link href="/demo" className="ml-4 text-sm font-medium text-indigo-600 hover:text-indigo-500">
               Try the Job Tracker →
             </Link>
           </div>

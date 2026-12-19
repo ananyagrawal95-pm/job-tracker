@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/lib/actions";
 import SubmitButton from "@/components/SubmitButton";
+import { PORTFOLIO_URL } from "@/lib/links";
 
 const LINKS = [
   { href: "/case-studies", label: "Case studies" },
@@ -41,6 +42,9 @@ export default function Nav({ email }: { email: string }) {
               </Link>
             );
           })}
+          <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
+            Portfolio ↗
+          </a>
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
