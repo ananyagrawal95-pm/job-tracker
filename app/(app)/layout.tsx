@@ -5,11 +5,13 @@ import Nav from "@/components/Nav";
 import { requireUser } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const { user } = await requireUser();
+  const { user, supabase } = await requireUser();
+  // Your own portfolio link from Settings (only your row is readable).
+  const { data: profile } = await supabase.from("profiles").select("portfolio_url").maybeSingle();
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Nav email={user.email ?? ""} />
+      <Nav email={user.email ?? ""} portfolioUrl={profile?.portfolio_url ?? null} />
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     </div>
   );

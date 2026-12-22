@@ -185,6 +185,32 @@ export async function deleteAnswer(answerId: string) {
   revalidatePath("/answers");
 }
 
+// ---- Profile ----------------------------------------------------------------
+
+// Save (or clear) your portfolio link. Only http/https links are allowed, so a
+// pasted link can't run code when clicked.
+export async function savePortfolioUrl(form: FormData) {
+  let url = String(form.get("portfolio_url") ?? "").trim();
+  if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
+  if (url) {
+    try {
+      new URL(url);
+    } catch {
+      throw new Error("That doesn't look like a website link.");
+    }
+  }
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase
+    .from("profiles")
+    .upsert({ user_id: user.id, portfolio_url: url || null, updated_at: new Date().toISOString() });
+  check(error);
+  revalidatePath("/", "layout");
+}
+
 // ---- Sign out ---------------------------------------------------------------
 
 export async function signOut() {

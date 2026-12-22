@@ -9,11 +9,15 @@ export default async function CaseStudiesLayout({ children }: { children: React.
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const email = data?.claims?.email as string | undefined;
+  // Signed in: show that person's own portfolio link (from Settings) in their menu.
+  const { data: profile } = data?.claims
+    ? await supabase.from("profiles").select("portfolio_url").maybeSingle()
+    : { data: null };
 
   return (
     <div className="min-h-screen bg-slate-50">
       {data?.claims ? (
-        <Nav email={email ?? ""} />
+        <Nav email={email ?? ""} portfolioUrl={profile?.portfolio_url ?? null} />
       ) : (
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">

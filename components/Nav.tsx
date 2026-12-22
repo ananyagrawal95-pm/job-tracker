@@ -14,7 +14,7 @@ const LINKS = [
 ];
 
 // The bar across the top of every signed-in page.
-export default function Nav({ email }: { email: string }) {
+export default function Nav({ email, portfolioUrl }: { email: string; portfolioUrl: string | null }) {
   const path = usePathname();
 
   return (
@@ -40,6 +40,12 @@ export default function Nav({ email }: { email: string }) {
               </Link>
             );
           })}
+          {/* Your own portfolio link, set in Settings. Hidden if you haven't added one. */}
+          {portfolioUrl && (
+            <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
+              Portfolio ↗
+            </a>
+          )}
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
