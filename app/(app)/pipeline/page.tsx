@@ -2,11 +2,13 @@
 import Link from "next/link";
 import KanbanBoard from "@/components/KanbanBoard";
 import PageHeader from "@/components/PageHeader";
+import { moveNoResponse } from "@/lib/noResponse";
 import { requireUser } from "@/lib/supabase/server";
 import type { Job } from "@/lib/types";
 
 export default async function PipelinePage() {
   const { supabase } = await requireUser();
+  await moveNoResponse(supabase);
   const { data } = await supabase.from("jobs").select("*").order("position");
   const jobs = (data ?? []) as Job[];
   const toCheck = jobs.filter((j) => j.needs_review).length;
@@ -18,6 +20,7 @@ export default async function PipelinePage() {
         subtitle={
           <>
             Drag cards between columns as things move. Click a card to open it.
+            Applied jobs with no reply for 3 weeks move to No response.
             {toCheck > 0 && (
               <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                 ⚠ {toCheck} to check

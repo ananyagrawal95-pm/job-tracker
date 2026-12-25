@@ -3,7 +3,7 @@
 import { statusInfo } from "@/lib/statuses";
 import type { StatusEvent } from "@/lib/types";
 
-const HOW = { manual: "edited", drag: "dragged on board", gmail: "from email" };
+const HOW = { manual: "edited", drag: "dragged on board", gmail: "from email", auto: "no reply for 3 weeks" };
 
 export default function StatusTimeline({ events }: { events: StatusEvent[] }) {
   return (

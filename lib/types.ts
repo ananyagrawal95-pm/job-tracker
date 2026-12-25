@@ -49,6 +49,6 @@ export type StatusEvent = {
   id: string;
   from_status: Status | null;
   to_status: Status;
-  source: "manual" | "drag" | "gmail";
+  source: "manual" | "drag" | "gmail" | "auto";
   changed_at: string;
 };

@@ -16,7 +16,7 @@
 ```
 jobs            one row per job: company, role, status, JD, link, salary, location, notes
  ├─ contacts       people linked to a job
- └─ status_events  the timeline: from → to, when, and how (manual / drag / gmail)
+ └─ status_events  the timeline: from → to, when, and how (manual / drag / gmail / auto)
 ```
 
 ### Where things live
@@ -32,7 +32,7 @@ app/(app)/pipeline/                kanban board
 app/(app)/jobs/                    add, view, edit a job
 components/                        reusable pieces (board, form, timeline, badges…)
 lib/actions.ts                     every save/update/delete in one file
-lib/statuses.ts                    the five stages, labels and colours
+lib/statuses.ts                    the stages, labels and colours
 ```
 
 ---

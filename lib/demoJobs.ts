@@ -12,6 +12,7 @@ const SAMPLES: Sample[] = [
   ["Kestrel AI", "AI Product Manager", "applied", "Remote"],
   ["Lumen Retail", "Product Manager", "applied", "Mumbai", undefined, "Role guessed — the email didn't say which role."],
   ["Tidewater Logistics", "Product Manager II", "applied", "Bengaluru"],
+  ["Harbour Travel", "Product Manager", "no_response", "Mumbai"],
   ["Granite Cloud", "Technical Product Manager", "interview", "Bengaluru", "₹40–50 LPA"],
   ["Saffron Foods", "Senior Product Manager", "interview", "Gurugram"],
   ["Pebble Learning", "Associate Product Manager", "rejected", "Remote"],
