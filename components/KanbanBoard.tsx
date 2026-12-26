@@ -103,8 +103,8 @@ export default function KanbanBoard({ initialJobs, demo = false }: { initialJobs
         onDragCancel={() => setActiveId(null)}
         onDragEnd={handleDragEnd}
       >
-        {/* Columns scroll sideways on small screens */}
-        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4">
+        {/* Columns share the width so they all fit. Only phones scroll sideways. */}
+        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4 md:gap-2 lg:gap-3">
           {STATUSES.map((s) => (
             <Column key={s.id} status={s.id} label={s.label} dot={s.dot} jobs={columnJobs(s.id)} demo={demo} />
           ))}
@@ -135,7 +135,7 @@ function Column({
   return (
     <section
       ref={setNodeRef}
-      className={`flex w-64 shrink-0 flex-col rounded-xl border p-3 transition-colors ${
+      className={`flex w-64 shrink-0 flex-col rounded-xl border p-3 transition-colors md:w-auto md:min-w-0 md:flex-1 md:p-2 ${
         isOver ? "border-indigo-300 bg-indigo-50" : "border-slate-200 bg-slate-100/60"
       }`}
     >
@@ -185,7 +185,7 @@ function Card({ job, demo }: { job: Job; demo: boolean }) {
 function CardBody({ job, lifted }: { job: Job; lifted?: boolean }) {
   return (
     <div
-      className={`cursor-grab rounded-lg border border-slate-200 bg-white p-3 hover:border-slate-300 ${
+      className={`cursor-grab break-words rounded-lg border border-slate-200 bg-white p-3 hover:border-slate-300 ${
         lifted ? "rotate-2 shadow-lg" : "shadow-sm"
       }`}
     >
