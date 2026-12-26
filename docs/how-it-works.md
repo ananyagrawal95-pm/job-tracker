@@ -17,6 +17,8 @@
 jobs            one row per job: company, role, status, JD, link, salary, location, notes
  ├─ contacts       people linked to a job
  └─ status_events  the timeline: from → to, when, and how (manual / drag / gmail / auto)
+
+target_companies  the Aspiration companies board: name, column, offices, careers link, notes
 ```
 
 ### Where things live
@@ -30,6 +32,7 @@ app/(app)/layout.tsx               shared nav around every signed-in page
 app/(app)/dashboard/               dashboard
 app/(app)/pipeline/                kanban board
 app/(app)/jobs/                    add, view, edit a job
+app/(app)/companies/               Aspiration companies board
 components/                        reusable pieces (board, form, timeline, badges…)
 lib/actions.ts                     every save/update/delete in one file
 lib/statuses.ts                    the stages, labels and colours

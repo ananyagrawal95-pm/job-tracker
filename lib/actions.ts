@@ -8,8 +8,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, requireUser } from "@/lib/supabase/server";
+import { isCompanyCategory, type CompanyCategory } from "@/lib/companyColumns";
 import { isStatus, type Status } from "@/lib/statuses";
+import type { TargetCompany } from "@/lib/types";
 
 // Read the job form's fields into an object the database understands.
 // Empty boxes become null (nothing) rather than "".
@@ -36,10 +38,25 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
+// Tidy a pasted web link. Only http/https links are allowed, so a link can't
+// run code when clicked. Empty stays empty.
+function cleanUrl(value: FormDataEntryValue | null) {
+  let url = String(value ?? "").trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  try {
+    new URL(url);
+  } catch {
+    throw new Error("That doesn't look like a website link.");
+  }
+  return url;
+}
+
 // After any change, tell Next.js these pages have new data to show.
 function refreshPages(jobId?: string) {
   revalidatePath("/dashboard");
   revalidatePath("/pipeline");
+  revalidatePath("/settings"); // the archived jobs list
   if (jobId) revalidatePath(`/jobs/${jobId}`);
 }
 
@@ -97,6 +114,68 @@ export async function moveJob(jobId: string, status: Status, position: number) {
     .eq("id", jobId);
   check(error);
   refreshPages(jobId);
+}
+
+// Take a job off the board without deleting anything.
+export async function archiveJob(jobId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("jobs").update({ archived_at: new Date().toISOString() }).eq("id", jobId);
+  check(error);
+  refreshPages(jobId);
+}
+
+// Put an archived job back in the column it came from.
+export async function restoreJob(jobId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("jobs").update({ archived_at: null }).eq("id", jobId);
+  check(error);
+  refreshPages(jobId);
+}
+
+// ---- Aspiration companies ---------------------------------------------------
+
+// Add a company (id = null) or save changes to one. Returns the saved row.
+export async function saveCompany(id: string | null, category: CompanyCategory, form: FormData): Promise<TargetCompany> {
+  const text = (name: string) => String(form.get(name) ?? "").trim() || null;
+  const name = text("name");
+  if (!name || !isCompanyCategory(category)) throw new Error("Company name is required.");
+  const fields = { name, url: cleanUrl(form.get("url")), offices: text("offices"), notes: text("notes") };
+
+  const supabase = await createClient();
+  const { data, error } = await (id
+    ? supabase.from("target_companies").update(fields).eq("id", id)
+    : supabase.from("target_companies").insert({ ...fields, category, position: Date.now() })
+  )
+    .select("*")
+    .single<TargetCompany>();
+  check(error);
+  revalidatePath("/companies");
+  return data!;
+}
+
+export async function moveCompany(id: string, category: CompanyCategory, position: number) {
+  if (!isCompanyCategory(category)) throw new Error("Unknown column.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("target_companies").update({ category, position }).eq("id", id);
+  check(error);
+  revalidatePath("/companies");
+}
+
+export async function deleteCompany(id: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("target_companies").delete().eq("id", id);
+  check(error);
+  revalidatePath("/companies");
+}
+
+// Name the third column. Empty = nameless again.
+export async function renameCompanyColumn(name: string) {
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("profiles")
+    .upsert({ user_id: user.id, company_column_name: name.trim().slice(0, 40) || null, updated_at: new Date().toISOString() });
+  check(error);
+  revalidatePath("/companies");
 }
 
 // ---- Contacts ---------------------------------------------------------------
@@ -187,18 +266,9 @@ export async function deleteAnswer(answerId: string) {
 
 // ---- Profile ----------------------------------------------------------------
 
-// Save (or clear) your portfolio link. Only http/https links are allowed, so a
-// pasted link can't run code when clicked.
+// Save (or clear) your portfolio link.
 export async function savePortfolioUrl(form: FormData) {
-  let url = String(form.get("portfolio_url") ?? "").trim();
-  if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
-  if (url) {
-    try {
-      new URL(url);
-    } catch {
-      throw new Error("That doesn't look like a website link.");
-    }
-  }
+  const url = cleanUrl(form.get("portfolio_url"));
   const supabase = await createClient();
   const {
     data: { user },
@@ -206,7 +276,7 @@ export async function savePortfolioUrl(form: FormData) {
   if (!user) redirect("/login");
   const { error } = await supabase
     .from("profiles")
-    .upsert({ user_id: user.id, portfolio_url: url || null, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, portfolio_url: url, updated_at: new Date().toISOString() });
   check(error);
   revalidatePath("/", "layout");
 }

@@ -5,7 +5,7 @@ import ContactList from "@/components/ContactList";
 import StatusBadge from "@/components/StatusBadge";
 import StatusTimeline from "@/components/StatusTimeline";
 import SubmitButton from "@/components/SubmitButton";
-import { markJobReviewed } from "@/lib/actions";
+import { markJobReviewed, restoreJob } from "@/lib/actions";
 import { requireUser } from "@/lib/supabase/server";
 import type { Contact, Job, StatusEvent } from "@/lib/types";
 
@@ -67,6 +67,17 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           Edit
         </Link>
       </div>
+
+      {job.archived_at && (
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4">
+          <p className="flex-1 text-sm text-slate-700">This job is archived, so it isn&apos;t on your board.</p>
+          <form action={restoreJob.bind(null, job.id)}>
+            <SubmitButton busyLabel="Restoring…" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Restore
+            </SubmitButton>
+          </form>
+        </div>
+      )}
 
       {/* Added from email but something was unclear — ask you to check it */}
       {job.needs_review && (

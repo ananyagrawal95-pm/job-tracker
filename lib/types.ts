@@ -1,4 +1,5 @@
 // The shapes of the rows we read from the database (matches 001_init.sql).
+import type { CompanyCategory } from "./companyColumns";
 import type { Status } from "./statuses";
 
 export type Job = {
@@ -15,8 +16,21 @@ export type Job = {
   // Set by the Gmail import when an email was unclear — shows a "Check" flag.
   needs_review: boolean;
   review_note: string | null;
+  // When it was archived. Empty = it's on the board.
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+// A company on the Aspiration companies board.
+export type TargetCompany = {
+  id: string;
+  name: string;
+  category: CompanyCategory;
+  position: number;
+  url: string | null;
+  offices: string | null;
+  notes: string | null;
 };
 
 export type Contact = {

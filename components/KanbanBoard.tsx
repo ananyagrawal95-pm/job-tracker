@@ -9,6 +9,8 @@
 //   • drop on a card    → the card goes just above that card
 // The board updates on screen instantly, then saves to the database in the
 // background (the database trigger then adds the move to the job's timeline).
+// Wishlist and No response cards also have a bin icon. It archives the job (it
+// never deletes it): find archived jobs in Settings.
 // In demo mode (the public /demo page) nothing is saved: moves only happen on
 // screen and reset when the page is reloaded.
 // =============================================================================
@@ -27,13 +29,17 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { STATUSES, isStatus, type Status } from "@/lib/statuses";
-import { moveJob } from "@/lib/actions";
+import { archiveJob, moveJob, restoreJob } from "@/lib/actions";
 import type { Job } from "@/lib/types";
+
+// The columns whose cards can be archived.
+const ARCHIVABLE: Status[] = ["wishlist", "no_response"];
 
 export default function KanbanBoard({ initialJobs, demo = false }: { initialJobs: Job[]; demo?: boolean }) {
   const [jobs, setJobs] = useState(initialJobs);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [justArchived, setJustArchived] = useState<Job | null>(null); // for the Undo message
   const [, startTransition] = useTransition();
 
   // A drag only starts after moving 6px (mouse) or holding 200ms (touch),
@@ -92,21 +98,63 @@ export default function KanbanBoard({ initialJobs, demo = false }: { initialJobs
     });
   }
 
+  function archive(job: Job) {
+    setJobs((all) => all.filter((j) => j.id !== job.id));
+    setJustArchived(job);
+    if (demo) return;
+    startTransition(async () => {
+      try {
+        setError(null);
+        await archiveJob(job.id);
+      } catch {
+        setJobs((all) => [...all, job]);
+        setJustArchived(null);
+        setError("Couldn't archive that job — please try again.");
+      }
+    });
+  }
+
+  function undoArchive(job: Job) {
+    setJobs((all) => [...all, job]);
+    setJustArchived(null);
+    if (demo) return;
+    startTransition(async () => {
+      try {
+        setError(null);
+        await restoreJob(job.id);
+      } catch {
+        setJobs((all) => all.filter((j) => j.id !== job.id));
+        setError("Couldn't undo that — restore the job from Settings.");
+      }
+    });
+  }
+
   const activeJob = jobs.find((j) => j.id === activeId);
 
   return (
     <>
       {error && <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+      {justArchived && (
+        <p role="status" className="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-slate-200/70 px-3 py-2 text-sm text-slate-700">
+          <span className="min-w-0 break-words">
+            Archived {justArchived.role} at {justArchived.company}.{!demo && " Find it in Settings."}
+          </span>
+          <button onClick={() => undoArchive(justArchived)} className="font-medium text-indigo-600 hover:underline">
+            Undo
+          </button>
+        </p>
+      )}
       <DndContext
+        id="pipeline"
         sensors={sensors}
         onDragStart={(e) => setActiveId(String(e.active.id))}
         onDragCancel={() => setActiveId(null)}
         onDragEnd={handleDragEnd}
       >
         {/* Columns share the width so they all fit. Only phones scroll sideways. */}
-        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4 md:gap-2 lg:gap-3">
+        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-4 md:gap-2 xl:gap-3">
           {STATUSES.map((s) => (
-            <Column key={s.id} status={s.id} label={s.label} dot={s.dot} jobs={columnJobs(s.id)} demo={demo} />
+            <Column key={s.id} status={s.id} label={s.label} dot={s.dot} jobs={columnJobs(s.id)} demo={demo} onArchive={archive} />
           ))}
         </div>
 
@@ -123,12 +171,14 @@ function Column({
   dot,
   jobs,
   demo,
+  onArchive,
 }: {
   status: Status;
   label: string;
   dot: string;
   jobs: Job[];
   demo: boolean;
+  onArchive: (job: Job) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
@@ -146,7 +196,7 @@ function Column({
       </h2>
       <div className="flex min-h-24 flex-col gap-2">
         {jobs.map((job) => (
-          <Card key={job.id} job={job} demo={demo} />
+          <Card key={job.id} job={job} demo={demo} onArchive={ARCHIVABLE.includes(status) ? onArchive : undefined} />
         ))}
         {jobs.length === 0 && <p className="px-1 py-6 text-center text-xs text-slate-400">Drop cards here</p>}
       </div>
@@ -154,7 +204,7 @@ function Column({
   );
 }
 
-function Card({ job, demo }: { job: Job; demo: boolean }) {
+function Card({ job, demo, onArchive }: { job: Job; demo: boolean; onArchive?: (job: Job) => void }) {
   const drag = useDraggable({ id: job.id });
   const drop = useDroppable({ id: job.id });
 
@@ -172,17 +222,33 @@ function Card({ job, demo }: { job: Job; demo: boolean }) {
       {drop.isOver && !drag.isDragging && <div className="absolute -top-1.5 left-0 right-0 h-0.5 rounded bg-indigo-500" />}
       {/* Demo cards have no detail page, so they aren't links */}
       {demo ? (
-        <CardBody job={job} />
+        <CardBody job={job} hasButton={!!onArchive} />
       ) : (
         <Link href={`/jobs/${job.id}`} draggable={false}>
-          <CardBody job={job} />
+          <CardBody job={job} hasButton={!!onArchive} />
         </Link>
+      )}
+      {onArchive && (
+        <button
+          type="button"
+          title="Archive this job"
+          aria-label={`Archive ${job.role} at ${job.company}`}
+          // Stop the press from starting a drag
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onClick={() => onArchive(job)}
+          className="absolute right-1.5 top-1.5 rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+          </svg>
+        </button>
       )}
     </div>
   );
 }
 
-function CardBody({ job, lifted }: { job: Job; lifted?: boolean }) {
+function CardBody({ job, lifted, hasButton }: { job: Job; lifted?: boolean; hasButton?: boolean }) {
   return (
     <div
       className={`cursor-grab break-words rounded-lg border border-slate-200 bg-white p-3 hover:border-slate-300 ${
@@ -197,7 +263,7 @@ function CardBody({ job, lifted }: { job: Job; lifted?: boolean }) {
           ⚠ Check
         </p>
       )}
-      <p className="text-sm font-medium text-slate-900">{job.role}</p>
+      <p className={`text-sm font-medium text-slate-900 ${hasButton ? "pr-5" : ""}`}>{job.role}</p>
       <p className="text-sm text-slate-500">{job.company}</p>
       {(job.location || job.salary) && (
         <p className="mt-2 truncate text-xs text-slate-400">{[job.location, job.salary].filter(Boolean).join(" · ")}</p>

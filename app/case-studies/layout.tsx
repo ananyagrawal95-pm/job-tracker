@@ -1,5 +1,5 @@
 // Case studies are public (anyone with the link can read them, no sign-in).
-// Signed-in visitors get the normal top nav; everyone else gets a simple header.
+// Signed-in visitors get the normal menu; everyone else gets a simple header.
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +15,7 @@ export default async function CaseStudiesLayout({ children }: { children: React.
     : { data: null };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className={`min-h-screen bg-slate-50 ${data?.claims ? "lg:flex" : ""}`}>
       {data?.claims ? (
         <Nav email={email ?? ""} portfolioUrl={profile?.portfolio_url ?? null} />
       ) : (
@@ -39,7 +39,7 @@ export default async function CaseStudiesLayout({ children }: { children: React.
           </div>
         </header>
       )}
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-8">{children}</main>
     </div>
   );
 }

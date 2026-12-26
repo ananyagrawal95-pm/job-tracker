@@ -1,8 +1,6 @@
 // Dashboard: the headline numbers for your job search.
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
-import StatusBadge from "@/components/StatusBadge";
 import { requireUser } from "@/lib/supabase/server";
 import { moveNoResponse } from "@/lib/noResponse";
 import { STATUSES } from "@/lib/statuses";
@@ -23,7 +21,7 @@ export default async function DashboardPage() {
 
   // Ask the database for two things at once: all your jobs, and this week's "→ Applied" timeline entries.
   const [{ data: jobRows }, { data: appliedRows }] = await Promise.all([
-    supabase.from("jobs").select("*").order("updated_at", { ascending: false }),
+    supabase.from("jobs").select("*"),
     supabase
       .from("status_events")
       .select("job_id")
@@ -31,7 +29,10 @@ export default async function DashboardPage() {
       .gte("changed_at", startOfWeek().toISOString()),
   ]);
 
-  const jobs = (jobRows ?? []) as Job[];
+  const all = (jobRows ?? []) as Job[];
+  // Archived jobs still count as applications, but not in the stages below.
+  const jobs = all.filter((j) => !j.archived_at);
+  const archived = all.length - jobs.length;
   // A job moved to Applied twice this week still counts once.
   const appliedThisWeek = new Set((appliedRows ?? []).map((r) => r.job_id)).size;
   const countFor = (status: string) => jobs.filter((j) => j.status === status).length;
@@ -42,7 +43,7 @@ export default async function DashboardPage() {
       <PageHeader title="Dashboard" subtitle="Your job search at a glance." />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total applications" value={jobs.length} hint="Every job you're tracking" />
+        <StatCard label="Total applications" value={all.length} hint={archived ? `Including ${archived} archived` : "Every job you're tracking"} />
         <StatCard label="Applied this week" value={appliedThisWeek} hint="Moved to Applied since Monday" />
         <StatCard label="In progress" value={active} hint="Applied + Interview" />
       </div>
@@ -65,38 +66,6 @@ export default async function DashboardPage() {
             );
           })}
         </ul>
-      </section>
-
-      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-700">Recently updated</h2>
-          <Link href="/pipeline" className="text-sm text-indigo-600 hover:underline">
-            Open pipeline →
-          </Link>
-        </div>
-        {jobs.length === 0 ? (
-          <p className="text-sm text-slate-400">
-            Nothing yet —{" "}
-            <Link href="/jobs/new" className="text-indigo-600 hover:underline">
-              add your first job
-            </Link>
-            .
-          </p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {jobs.slice(0, 5).map((j) => (
-              <li key={j.id}>
-                <Link href={`/jobs/${j.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-slate-50">
-                  <span className="text-sm">
-                    <span className="font-medium text-slate-900">{j.role}</span>
-                    <span className="text-slate-500"> · {j.company}</span>
-                  </span>
-                  <StatusBadge status={j.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
     </>
   );

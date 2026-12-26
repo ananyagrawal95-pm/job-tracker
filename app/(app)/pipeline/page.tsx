@@ -10,7 +10,7 @@ export default async function PipelinePage() {
   const { supabase } = await requireUser();
   await moveNoResponse(supabase);
   const { data } = await supabase.from("jobs").select("*").order("position");
-  const jobs = (data ?? []) as Job[];
+  const jobs = ((data ?? []) as Job[]).filter((j) => !j.archived_at);
   const toCheck = jobs.filter((j) => j.needs_review).length;
 
   return (

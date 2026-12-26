@@ -33,6 +33,7 @@ export const DEMO_JOBS: Job[] = SAMPLES.map(([company, role, status, location, s
   notes: null,
   needs_review: Boolean(reviewNote),
   review_note: reviewNote ?? null,
+  archived_at: null,
   created_at: now,
   updated_at: now,
 }));
