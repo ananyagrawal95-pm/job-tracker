@@ -24,7 +24,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     shipped: "Dec 2026",
     builtWith: "Claude (skill), Claude in Chrome, Gmail",
     problem: [
-      "My brother Archit runs ShadowCap, a mutual fund distribution business with about 25 clients. He was so busy that his clients rarely heard from him, and low contact is how clients drift away. He needed regular, personal updates without writing 25 emails a week.",
+      "ShadowCap is a mutual fund distribution business with about 25 clients. The distributor who runs it was so busy that his clients rarely heard from him, and low contact is how clients drift away. He needed regular, personal updates without writing 25 emails a week.",
     ],
     sections: [
       {
@@ -33,7 +33,7 @@ export const CASE_STUDIES: CaseStudy[] = [
           "Interviewed him on how often, which channel, what clients care about, and how much control he wanted.",
           "Weekly instead of daily: daily fund moves are noise, and they train clients to react to every dip.",
           "Email instead of WhatsApp: after weighing WhatsApp Business API setup, approvals and per-message costs, he chose email.",
-          "Contents: where you stand (invested vs current value, XIRR vs benchmark), this week's move, top and lagging funds, asset mix, large/mid/small split, and his personal note, “Archit's Take”.",
+          "Contents: where you stand (invested vs current value, XIRR vs benchmark), this week's move, top and lagging funds, asset mix, large/mid/small split, and a personal note from the distributor.",
         ],
       },
       {
@@ -49,19 +49,19 @@ export const CASE_STUDIES: CaseStudy[] = [
         numbered: true,
         points: [
           "A skill on his own Claude instead of a standalone app. An app would have needed hosting, Gmail OAuth setup and upkeep, and it couldn't use his Claude's built-in Gmail and browser access. A skill runs inside the tools he already pays for.",
-          "Human in the loop by design. Claude creates Gmail drafts only and Archit sends them. His Take is always his own words, never AI-written.",
+          "Human in the loop by design. Claude creates Gmail drafts only and the distributor sends them. The personal note is always his own words, never AI-written.",
           "Accuracy rules. A check that the client's name on the report matches the recipient, figures copied exactly from the report, missing data means the section is dropped rather than guessed, and movement is labelled by the actual date range.",
           "Designed from the real report. I mapped where each number sits in the 14-page Investwell PDF, using a redacted sample, and tested on that copy and on a demo client with 7 funds.",
         ],
       },
       {
         heading: "Solution",
-        body: "Every Friday Archit types “Run the weekly digest” and enters his Take. Claude opens Investwell in his Chrome, downloads each client's report, builds a personalised visual email (stat tiles, bars for invested vs now, you vs benchmark, each fund, the mix and the cap split), and saves a draft per client. He reviews them and sends.",
+        body: "Every Friday the distributor types “Run the weekly digest” and adds his note. Claude opens Investwell in his Chrome, downloads each client's report, builds a personalised visual email (stat tiles, bars for invested vs now, you vs benchmark, each fund, the mix and the cap split), and saves a draft per client. He reviews them and sends.",
       },
       {
         heading: "Outcome",
         points: [
-          "Shipped and in weekly use. Archit has since extended the styling and content himself, a sign of real ownership.",
+          "Shipped and in weekly use. The distributor has since extended the styling and content himself, a sign of real ownership.",
           // To add once measured:
           // "Time per week: ~X hours before → ~Y minutes now.",
           // "Client replies or calls since launch: X.",
