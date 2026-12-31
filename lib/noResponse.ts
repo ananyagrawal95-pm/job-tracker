@@ -1,5 +1,5 @@
-// The 3-week rule: applied jobs with no reply move to "No response".
-// The database does the work (008_no_response.sql). Pages call this just before
+// The 4-week rule: applied jobs with no reply move to "No response".
+// The database does the work (011_no_response_4_weeks.sql). Pages call this just before
 // loading jobs, so what you see is always up to date.
 import type { createClient } from "@/lib/supabase/server";
 

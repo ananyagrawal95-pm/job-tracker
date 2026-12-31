@@ -5,7 +5,7 @@ Takes about 15 minutes.
 ### 1. Create the Supabase project
 1. At [supabase.com](https://supabase.com), create a new project.
 2. Go to **SQL Editor → New query**, paste all of `supabase/migrations/001_init.sql`, and click **Run**.
-3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage), `004_answers.sql` (saved answers) `005_gmail_import.sql` (Gmail import), `006_review_flag.sql` (Check flag), `007_profiles.sql` (portfolio link), `008_no_response.sql` (No response stage) and `010_archive_and_companies.sql` (archiving and the companies board).
+3. Do the same with `supabase/migrations/002_grants.sql` (lets signed-in users reach the tables), then `003_cvs.sql` (CV storage), `004_answers.sql` (saved answers) `005_gmail_import.sql` (Gmail import), `006_review_flag.sql` (Check flag), `007_profiles.sql` (portfolio link), `008_no_response.sql` (No response stage), `010_archive_and_companies.sql` (archiving and the companies board) and `011_no_response_4_weeks.sql` (No response after 4 weeks).
 
 ### 2. Turn on Google sign-in
 1. In [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services → Credentials**, create an

@@ -18,7 +18,7 @@ Me, running a PM job search with many applications at once. Anyone can sign in a
 
 *The pipeline board, shown with sample jobs (the companies are made up).*
 
-- **Pipeline board:** Wishlist → Applied → No response → Interview → Rejected. Drag cards between columns. Applications with no reply for 3 weeks move to No response by themselves. Archive old cards without losing them.
+- **Pipeline board:** Wishlist → Applied → No response → Interview → Rejected. Drag cards between columns. Applications with no reply for 4 weeks move to No response by themselves. Archive old cards without losing them.
 - **Aspiration companies:** a second board for places I'd like to work, before there's a job to apply to.
 - **Automatic timeline:** every status change is recorded with when and how (dragged, edited, or from email).
 - **Gmail import:** a Claude skill reads application emails and adds or moves jobs. Emails it isn't sure about get an amber **⚠ Check** flag.

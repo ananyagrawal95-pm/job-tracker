@@ -6,7 +6,7 @@
 export const STATUSES = [
   { id: "wishlist", label: "Wishlist", dot: "bg-slate-400", badge: "bg-slate-100 text-slate-700" },
   { id: "applied", label: "Applied", dot: "bg-blue-500", badge: "bg-blue-50 text-blue-700" },
-  // Applied jobs move here by themselves after 3 weeks with no reply (008_no_response.sql).
+  // Applied jobs move here by themselves after 4 weeks with no reply (011_no_response_4_weeks.sql).
   { id: "no_response", label: "No response", dot: "bg-violet-400", badge: "bg-violet-50 text-violet-700" },
   { id: "interview", label: "Interview", dot: "bg-amber-500", badge: "bg-amber-50 text-amber-800" },
   { id: "rejected", label: "Rejected", dot: "bg-rose-500", badge: "bg-rose-50 text-rose-700" },
