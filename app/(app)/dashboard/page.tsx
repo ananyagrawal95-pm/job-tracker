@@ -57,7 +57,7 @@ export default async function DashboardPage() {
             const pct = jobs.length ? (n / jobs.length) * 100 : 0;
             return (
               <li key={s.id} className="flex items-center gap-3 text-sm">
-                <span className="w-24 text-slate-600">{s.label}</span>
+                <span className="w-36 shrink-0 text-slate-600">{s.label}</span>
                 <div className="h-2 flex-1 rounded-full bg-slate-100">
                   <div className={`h-2 rounded-full ${s.dot}`} style={{ width: `${pct}%` }} />
                 </div>
